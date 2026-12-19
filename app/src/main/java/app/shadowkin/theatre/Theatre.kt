@@ -20,9 +20,9 @@ class Theatre(root: Entity) {
     /** Lamp just behind and right of the audience's head: hands at arm's length cast about 2.4x onto the paper. */
     val lamp = Vec3(0.3f, 1.45f, 0.35f)
 
-    /** Just left of the screen and a little nearer, turned toward the audience: both fit in one view. */
-    val panelPosition = Vec3(-0.72f, 1.25f, -1.25f)
-    val panelYawDeg = 30f
+    /** Left of the screen, low and a little nearer, turned toward the audience: fully in view from where the app starts. */
+    val panelPosition = Vec3(-0.62f, 1.1f, -1.3f)
+    val panelYawDeg = 32f
 
     /** Where a demo or ghost hand should hover so its shadow lands mid-screen. */
     val handSpot: Vec3 = lamp + (screen.center - lamp) * (1f / 2.4f)

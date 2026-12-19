@@ -11,6 +11,7 @@ import app.shadowkin.core.Shape
 import app.shadowkin.core.ShapeClassifier
 import app.shadowkin.core.ShapeTracker
 import app.shadowkin.core.Side
+import app.shadowkin.core.StaleHands
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.SceneUpdateContext
 import com.pico.spatial.core.ecs.System
@@ -28,6 +29,7 @@ class Director(root: Entity, private val state: TheatreState, private val provid
     private val ghost = GhostHand(root)
     private val classifier = ShapeClassifier()
     private val tracker = ShapeTracker()
+    private val stale = StaleHands()
     private var demo: DemoHand? = null
     private var handless = 0f
     private var handCount = -1
@@ -87,6 +89,7 @@ class Director(root: Entity, private val state: TheatreState, private val provid
     private fun release(shape: Shape, hand: HandFrame) {
         // The swan's neck is the forearm; every other creature is cut from the hand alone.
         val cut = shadow.capture(hand, forearm = shape == Shape.SWAN)
+        if (cut.triangleCount == 0) return // the shadow missed the paper: nothing to cut out
         val forward = hand[Joint.MIDDLE_PROXIMAL] - hand[Joint.WRIST]
         flock.spawn(shape, cut, shadow::onScreen, noseRight = (forward dot theatre.screen.right) >= 0f)
         Log.i(TAG, "released $shape (${cut.triangleCount} triangles)")
@@ -107,7 +110,7 @@ class Director(root: Entity, private val state: TheatreState, private val provid
         // The tracking service is outside our control: a hiccup there must not stop the show.
         val data: HandTrackingData = runCatching { provider.latestData }.getOrNull() ?: return emptyList()
         val now = SystemClock.uptimeMillis() // the SDK keeps its own timestamp internal
-        return listOfNotNull(data.left?.toFrame(Side.LEFT, now), data.right?.toFrame(Side.RIGHT, now))
+        return stale.filter(listOfNotNull(data.left?.toFrame(Side.LEFT, now), data.right?.toFrame(Side.RIGHT, now)))
     }
 
     private fun publish(handSeen: Boolean, holding: Shape?) {

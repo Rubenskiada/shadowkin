@@ -32,3 +32,18 @@ class HandFrame(val side: Side, val joints: List<Vec3>, val timeMs: Long = 0L) {
 
     operator fun get(j: Joint): Vec3 = joints[j.ordinal]
 }
+
+/**
+ * Drops a hand whose joints have not changed for [maxStillMs]. The emulator keeps repeating a lost hand's
+ * last pose (and parks unseen hands at rest), while a tracked hand always jitters a little.
+ */
+class StaleHands(private val maxStillMs: Long = 300) {
+    private val last = arrayOfNulls<List<Vec3>>(Side.entries.size)
+    private val since = LongArray(Side.entries.size)
+
+    fun filter(hands: List<HandFrame>): List<HandFrame> = hands.filter { h ->
+        val i = h.side.ordinal
+        if (h.joints != last[i]) { last[i] = h.joints; since[i] = h.timeMs }
+        h.timeMs - since[i] < maxStillMs
+    }
+}

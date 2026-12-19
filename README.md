@@ -36,10 +36,11 @@ On Windows, `.\scripts\dev.ps1 build`, `install`, `run` and `log` do the same.
 
 ## Tests
 
-`./gradlew :core:test` runs 20 JVM tests on the pure-Kotlin core, no device needed. They check that:
+`./gradlew :core:test` runs 22 JVM tests on the pure-Kotlin core, no device needed. They check that:
 
+- a real rabbit, recorded from the PICO Emulator's webcam hand tracking (`core/src/test/resources/real/`), is recognised and released once;
 - every shape is recognised from synthetic hands, left and right, adult and child size, with 3 mm of jitter, while an open hand or an edge-on palm is not;
-- the hold tracker fires once, rides out short tracking dropouts and ignores flicker;
+- the hold tracker fires once, rides out short tracking dropouts and ignores flicker, and a hand frozen in place (a lost hand the emulator keeps repeating) is dropped;
 - shadows project correctly from the lamp, with closed outlines and consistent winding, and all six shapes cast a plausible area;
 - the paper cut-out is watertight;
 - creatures keep to their ring around you.

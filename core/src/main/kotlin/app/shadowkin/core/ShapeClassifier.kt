@@ -26,10 +26,11 @@ class ShapeClassifier(private val t: Thresholds = Thresholds()) {
     /** Tunable limits. Each condition is a fuzzy ramp between two of these values. */
     data class Thresholds(
         val straightLo: Float = 0.70f, val straightHi: Float = 0.85f,
-        val curledHi: Float = 0.75f, val curledLo: Float = 0.60f,
+        // Curl and touch bounds fit the emulator's webcam tracker, which reads both looser (test fixture real/rabbit-emulator-webcam.txt).
+        val curledHi: Float = 0.82f, val curledLo: Float = 0.74f,
         val togetherDeg: Float = 8f, val looseDeg: Float = 18f,
         val apartLoDeg: Float = 8f, val apartHiDeg: Float = 16f,
-        val touchNear: Float = 0.30f, val touchFar: Float = 0.55f,
+        val touchNear: Float = 0.45f, val touchFar: Float = 0.75f,
         val awayNear: Float = 0.60f, val awayFar: Float = 0.90f,
         val pointLo: Float = 0.30f, val pointHi: Float = 0.60f,
         val facingLo: Float = 0.30f, val facingHi: Float = 0.55f,
@@ -58,7 +59,7 @@ class ShapeClassifier(private val t: Thresholds = Thresholds()) {
         val s = FloatArray(Shape.entries.size)
         s[Shape.RABBIT.ordinal] = minOf(
             facing, up, ext(Finger.INDEX), ext(Finger.MIDDLE), curled(Finger.RING), curled(Finger.LITTLE),
-            apart(0), touching(min(h.thumbTo(Finger.RING), h.thumbTo(Finger.LITTLE))),
+            touching(min(h.thumbTo(Finger.RING), h.thumbTo(Finger.LITTLE))),
         )
         s[Shape.FOX.ordinal] = minOf(
             facing, up, ext(Finger.INDEX), curled(Finger.MIDDLE), curled(Finger.RING), ext(Finger.LITTLE),

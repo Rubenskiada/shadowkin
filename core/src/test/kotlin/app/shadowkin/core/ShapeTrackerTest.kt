@@ -14,6 +14,17 @@ class ShapeTrackerTest {
         (0 until (seconds / dt).toInt()).mapNotNull { tracker.update(scores, dt) }
 
     @Test
+    fun `a hand whose joints stop changing is dropped as stale`() {
+        val stale = StaleHands(maxStillMs = 300)
+        val hand = SyntheticHand.shape(Shape.RABBIT)
+        fun at(ms: Long, h: HandFrame = hand) = listOf(HandFrame(h.side, h.joints, ms))
+        assertEquals(1, stale.filter(at(0)).size)
+        assertEquals(1, stale.filter(at(200)).size)
+        assertEquals(0, stale.filter(at(400)).size, "the same pose for 400 ms is a frozen, lost hand")
+        assertEquals(1, stale.filter(at(500, SyntheticHand.jitter(hand, 0.002f, java.util.Random(1)))).size)
+    }
+
+    @Test
     fun `holding a shape confirms it once`() {
         val tracker = ShapeTracker()
         assertEquals(listOf(Shape.RABBIT), feed(tracker, only(Shape.RABBIT), 3f))

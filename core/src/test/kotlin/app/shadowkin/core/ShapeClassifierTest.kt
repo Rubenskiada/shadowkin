@@ -20,6 +20,17 @@ class ShapeClassifierTest {
     }
 
     @Test
+    fun `a real webcam rabbit from the PICO emulator is recognised`() {
+        val frames = javaClass.getResourceAsStream("/real/rabbit-emulator-webcam.txt")!!.reader().use(FrameLog::read)
+        val lamp = Vec3(0.3f, 1.45f, 0.35f) // Theatre.lamp
+        val tracker = ShapeTracker()
+        val released = frames.zipWithNext().mapNotNull { (a, b) ->
+            tracker.update(classifier.scores(b, (b[Joint.WRIST] - lamp).normalized()), (b.timeMs - a.timeMs) / 1000f)
+        }
+        assertEquals(listOf(Shape.RABBIT), released)
+    }
+
+    @Test
     fun `recipes survive webcam-like jitter`() {
         val random = Random(42)
         for (shape in Shape.entries) {

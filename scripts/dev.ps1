@@ -1,5 +1,8 @@
-# Developer shortcuts for Shadowkin on Windows. Usage: .\scripts\dev.ps1 build|test|install|run|log|emulator
-param([ValidateSet('build', 'test', 'install', 'run', 'log', 'emulator')][string]$Task = 'build')
+# Developer shortcuts for Shadowkin on Windows. Usage: .\scripts\dev.ps1 build|test|install|run|log|record|emulator [name]
+param(
+    [ValidateSet('build', 'test', 'install', 'run', 'log', 'record', 'emulator')][string]$Task = 'build',
+    [string]$FixtureName = 'capture'
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -31,7 +34,19 @@ switch ($Task) {
     'test' { Invoke-Gradle @(':core:test') }
     'install' { adb install -r $apk }
     'run' { adb shell am start -n app.shadowkin/.platform.LaunchActivity }
-    'log' { adb logcat -d -s Shadowkin:V AndroidRuntime:E }
+    'log' { adb logcat -d -s Shadowkin:V ShadowkinAudio:V AndroidRuntime:E }
+    'record' {
+        $out = Join-Path $root "core\src\test\resources\real\$FixtureName-emulator-webcam.txt"
+        New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
+        adb logcat -c
+        adb shell setprop log.tag.ShadowkinFrames DEBUG
+        Write-Host "Recording webcam hand frames for 6 seconds into $out ..."
+        Start-Sleep -Seconds 6
+        adb shell setprop log.tag.ShadowkinFrames INFO
+        $lines = adb logcat -d -s ShadowkinFrames:D | Where-Object { $_ -match 'ShadowkinFrames:\s*(.+)$' } | ForEach-Object { $Matches[1].Trim() }
+        $lines | Set-Content -Path $out -Encoding UTF8
+        Write-Host "Saved $($lines.Count) frames to $out"
+    }
     'emulator' {
         # pico-cli's environment minus AEMU_TEST_SERVER_PORT: with that test server on, the emulator quits soon after pico-cli exits.
         $emu = Join-Path $env:LOCALAPPDATA 'PICO\sdk\6.2\emulator'

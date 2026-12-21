@@ -20,14 +20,20 @@ class ShapeClassifierTest {
     }
 
     @Test
-    fun `a real webcam rabbit from the PICO emulator is recognised`() {
-        val frames = javaClass.getResourceAsStream("/real/rabbit-emulator-webcam.txt")!!.reader().use(FrameLog::read)
+    fun `every recorded real webcam fixture releases its expected shape once`() {
         val lamp = Vec3(0.3f, 1.45f, 0.35f) // Theatre.lamp
-        val tracker = ShapeTracker()
-        val released = frames.zipWithNext().mapNotNull { (a, b) ->
-            tracker.update(classifier.scores(b, (b[Joint.WRIST] - lamp).normalized()), (b.timeMs - a.timeMs) / 1000f)
+        var tested = 0
+        for (shape in Shape.entries) {
+            val stream = javaClass.getResourceAsStream("/real/${shape.name.lowercase()}-emulator-webcam.txt") ?: continue
+            val frames = stream.reader().use(FrameLog::read)
+            val tracker = ShapeTracker()
+            val released = frames.zipWithNext().mapNotNull { (a, b) ->
+                tracker.update(classifier.scores(b, (b[Joint.WRIST] - lamp).normalized()), (b.timeMs - a.timeMs) / 1000f)
+            }
+            assertEquals(listOf(shape), released, "real fixture for $shape released $released")
+            tested++
         }
-        assertEquals(listOf(Shape.RABBIT), released)
+        assertTrue(tested >= 1, "expected at least one real webcam fixture")
     }
 
     @Test

@@ -140,6 +140,20 @@ class ShadowGrid(val width: Float, val height: Float, val cell: Float, private v
     /** Fraction of the screen in shadow; a quick way to tell "no hand" from "hand". */
     fun coverage(): Float = values.count { it >= 0f }.toFloat() / values.size
 
+    /** Bilinear sample of signed inside-distance (meters; positive inside the shadow). */
+    fun sample(u: Float, v: Float): Float {
+        val fi = (u + width / 2f) / cell
+        val fj = (v + height / 2f) / cell
+        if (fi < 0f || fi > nx || fj < 0f || fj > ny) return OUTSIDE
+        val i0 = floor(fi).toInt().coerceIn(0, nx - 1)
+        val j0 = floor(fj).toInt().coerceIn(0, ny - 1)
+        val tx = (fi - i0).coerceIn(0f, 1f)
+        val ty = (fj - j0).coerceIn(0f, 1f)
+        val a = this[i0, j0] * (1f - tx) + this[i0 + 1, j0] * tx
+        val b = this[i0, j0 + 1] * (1f - tx) + this[i0 + 1, j0 + 1] * tx
+        return a * (1f - ty) + b * ty
+    }
+
     companion object {
         const val OUTSIDE = -1f
     }

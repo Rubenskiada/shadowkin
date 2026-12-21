@@ -10,11 +10,14 @@ import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
+import com.pico.spatial.core.ecs.resource.MaterialTextureParameter
 import com.pico.spatial.core.ecs.resource.MeshModel
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.tracking.hand.HandJoint
 import com.pico.spatial.tracking.hand.HandPose
@@ -37,8 +40,16 @@ fun Mesh2D.toMeshModel(z: Float): MeshModel {
     return MeshModel(pos, indices.asList(), List(vertexCount) { normal })
 }
 
-fun Mesh3D.toMeshModel(): MeshModel =
-    MeshModel(Vector3.fromFloatArray(positions), indices.asList(), Vector3.fromFloatArray(normals))
+fun Mesh3D.toMeshModel(): MeshModel {
+    val uv0 = ArrayList<Vector2>(vertexCount)
+    for (k in 0 until vertexCount) uv0 += Vector2(uvs[2 * k], uvs[2 * k + 1])
+    return MeshModel(
+        positions = Vector3.fromFloatArray(positions),
+        triangleIndices = indices.asList(),
+        normals = Vector3.fromFloatArray(normals),
+        uv0 = uv0,
+    )
+}
 
 fun Entity.transform(): TransformComponent =
     components[TransformComponent::class.java] ?: TransformComponent().also { components.set(it) }
@@ -62,12 +73,27 @@ fun rotationFromUp(dir: Vec3): Quat {
 fun color(r: Float, g: Float, b: Float, a: Float = 1f) = Color4(r, g, b, a)
 
 /** Flat paper colour. Unlit on purpose: physically based materials crash the PICO emulator's Intel GPU path. */
-fun paperMaterial(c: Color4): UnlitMaterial =
-    UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c) }
+fun paperMaterial(c: Color4, texture: TextureResource? = null): UnlitMaterial =
+    UnlitMaterial.create(BlendingMode.OPAQUE).apply {
+        setBaseColor(c)
+        if (texture != null) setBaseColorTextureParameter(MaterialTextureParameter(texture))
+    }
 
-fun inkMaterial(c: Color4, opacity: Float): UnlitMaterial =
+fun inkMaterial(c: Color4, opacity: Float, texture: TextureResource? = null, depthWrite: Boolean = true): UnlitMaterial =
     UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
         setBaseColor(c)
         setOpacity(opacity)
         setCullingMode(MaterialCullingMode.NONE)
+        setDepthWrite(depthWrite)
+        if (texture != null) setBaseColorTextureParameter(MaterialTextureParameter(texture))
+    }
+
+/** Additive luminous glow for lamplight dust motes, lantern aura, and awakening sparks. */
+fun glowMaterial(c: Color4, opacity: Float, texture: TextureResource): UnlitMaterial =
+    UnlitMaterial.create(BlendingMode.ADD).apply {
+        setBaseColor(c)
+        setOpacity(opacity)
+        setCullingMode(MaterialCullingMode.NONE)
+        setDepthWrite(false)
+        setBaseColorTextureParameter(MaterialTextureParameter(texture))
     }

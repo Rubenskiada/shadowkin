@@ -98,6 +98,25 @@ class ShadowTest {
         }
         val unmatched = edges.filter { (e, count) -> edges[e.second to e.first] != count }
         assertTrue(unmatched.isEmpty(), "${unmatched.size} open or doubled edges, e.g. ${unmatched.entries.take(3)}")
+        assertEquals(solid.vertexCount * 2, solid.uvs.size)
+        for (i in solid.uvs.indices) assertTrue(solid.uvs[i] in 0f..1f, "uv[$i]=${solid.uvs[i]} out of 0..1")
+    }
+
+    @Test
+    fun `every shape places its eye cleanly inside its silhouette`() {
+        val grid = ShadowGrid(screen.width, screen.height, 0.006f)
+        for (shape in Shape.entries) {
+            val hand = SyntheticHand.shape(shape)
+            caster.cast(hand, lamp, grid, forearm = shape == Shape.SWAN)
+            val mesh = MarchingSquares.fill(grid)
+            val (minX, minY, maxX, maxY) = mesh.bounds()
+            val height = maxY - minY
+            val eye = ShadowEye.locate(hand, shape, caster, lamp, grid, mesh, height)
+            val u = eye.x + (minX + maxX) / 2f
+            val v = eye.y + minY
+            assertTrue(grid.sample(u, v) > 0f, "$shape eye ($u, $v) landed outside silhouette: sdf=${grid.sample(u, v)}")
+            assertTrue(eye.y in 0f..height, "$shape eye.y=${eye.y} outside 0..$height")
+        }
     }
 
     @Test

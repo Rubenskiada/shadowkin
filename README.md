@@ -47,7 +47,7 @@ Shadowkin is a hands-only spatial computing app built natively in Kotlin with th
   - Held shapes re-cast at 6 mm resolution, extrude into watertight 4 mm 3D paper cutouts with two-zone paper/cut-edge UVs (`PaperCutout.kt`), and snap a blinking eye into the silhouette's interior (`ShadowEye`).
 - **Pose Recognition & Interaction (`core/`):**
   - Scale-invariant per-hand features (`HandFeatures.kt`), fuzzy pose scoring (`ShapeClassifier.kt`), hysteresis hold tracker (`ShapeTracker.kt`), frozen-hand filter (`StaleHands`), offline freeform silhouette persona engine (`FreeformShadow.kt`), and creature hand-interaction detector (`HandInteract.kt`).
-- **Pure-Kotlin Test Suite (30 JVM tests):** `core` has zero Android or PICO dependencies so geometry, classification, sound synthesis, freeform personas, and hand interactions run in seconds via `./gradlew :core:test`.
+- **Pure-Kotlin Test Suite (33 JVM tests):** `core` has zero Android or PICO dependencies so geometry, classification, webcam-noise calibration, sound synthesis, freeform personas, and hand interactions run in seconds via `./gradlew :core:test`.
 
 ## Polish
 
@@ -68,7 +68,7 @@ adb shell am start -n app.shadowkin/.platform.LaunchActivity
 On Windows PowerShell:
 
 ```powershell
-.\scripts\dev.ps1 build          # runs all 30 :core:test JVM tests + builds debug APK
+.\scripts\dev.ps1 build          # runs all 33 :core:test JVM tests + builds debug APK
 .\scripts\dev.ps1 emulator       # launches PICO emulator 6.2 on Intel iGPU (avoids NVIDIA Vulkan crash)
 .\scripts\dev.ps1 install        # installs APK to emulator/device
 .\scripts\dev.ps1 run            # launches Shadowkin
@@ -76,9 +76,9 @@ On Windows PowerShell:
 .\scripts\dev.ps1 record fox     # captures 6 s of live webcam 26-joint frames into core/src/test/resources/real/
 ```
 
-### Tests (`./gradlew :core:test` — 30 JVM tests)
+### Tests (`./gradlew :core:test` — 33 JVM tests)
 
-- Real webcam fixture replay (`core/src/test/resources/real/`, auto-discovered per shape).
+- Real webcam fixture replay (`core/src/test/resources/real/`, auto-discovered per shape) plus 6-shape webcam-noise stress & negative-pose calibration (`WebcamCalibrationTest.kt`).
 - Synthetic left/right and adult/child hands with 3 mm jitter, edge-on rejection, and open-hand rejection.
 - Hold tracker hysteresis, dropout tolerance, and frozen-hand filtering.
 - Shadow projection, closed outlines, counter-clockwise winding, watertight 3D extrusion with valid UVs, and guaranteed interior eye placement for all 6 shapes.
@@ -95,7 +95,7 @@ With some Windows GPU drivers (seen with NVIDIA driver 621.47 on an RTX 5050 lap
 
 ## Built with AI Agents
 
-Shadowkin is built by one teacher collaborating with AI coding agents (Claude Code / Opus and Antigravity / Gemini) across architecture, pure-Kotlin core + 30 unit tests, Windows GPU crash minidump diagnosis, real-webcam classifier calibration, procedural textures & 3D spatial audio synthesis, and live emulator visual verification.
+Shadowkin is built by one teacher collaborating with AI coding agents (Claude Code / Opus and Antigravity / Gemini) across architecture, pure-Kotlin core + 33 unit tests, Windows GPU crash minidump diagnosis, real-webcam classifier calibration, procedural textures & 3D spatial audio synthesis, and live emulator visual verification.
 
 ## License
 

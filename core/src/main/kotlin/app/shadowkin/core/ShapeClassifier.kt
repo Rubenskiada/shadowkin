@@ -25,15 +25,15 @@ class ShapeClassifier(private val t: Thresholds = Thresholds()) {
 
     /** Tunable limits. Each condition is a fuzzy ramp between two of these values. */
     data class Thresholds(
-        val straightLo: Float = 0.70f, val straightHi: Float = 0.85f,
-        // Curl and touch bounds fit the emulator's webcam tracker, which reads both looser (test fixture real/rabbit-emulator-webcam.txt).
+        val straightLo: Float = 0.68f, val straightHi: Float = 0.84f,
+        // Curl, spread and touch bounds fit the emulator's webcam tracker, which reads all three looser than synthetic hands.
         val curledHi: Float = 0.82f, val curledLo: Float = 0.74f,
-        val togetherDeg: Float = 8f, val looseDeg: Float = 18f,
+        val togetherDeg: Float = 10f, val looseDeg: Float = 22f,
         val apartLoDeg: Float = 8f, val apartHiDeg: Float = 16f,
-        val touchNear: Float = 0.45f, val touchFar: Float = 0.75f,
-        val awayNear: Float = 0.60f, val awayFar: Float = 0.90f,
-        val pointLo: Float = 0.30f, val pointHi: Float = 0.60f,
-        val facingLo: Float = 0.30f, val facingHi: Float = 0.55f,
+        val touchNear: Float = 0.48f, val touchFar: Float = 0.78f,
+        val awayNear: Float = 0.58f, val awayFar: Float = 0.88f,
+        val pointLo: Float = 0.25f, val pointHi: Float = 0.52f,
+        val facingLo: Float = 0.28f, val facingHi: Float = 0.52f,
     )
 
     /** [lightDir] is the unit direction the light travels, lamp toward hand. */
@@ -67,13 +67,13 @@ class ShapeClassifier(private val t: Thresholds = Thresholds()) {
         )
         s[Shape.DOG.ordinal] = minOf(
             facing, level, allOut, together(0), together(1), apart(2),
-            away(h.thumbTo(Finger.INDEX)), ramp(h.thumbStraightness, 0.75f, 0.90f),
+            away(h.thumbTo(Finger.INDEX)), ramp(h.thumbStraightness, 0.65f, 0.82f),
         )
         s[Shape.DUCK.ordinal] = minOf(facing, level, allOut, closed, beak)
         s[Shape.SWAN.ordinal] = minOf(facing, down, allOut, closed, beak)
         // Spider legs may bend, so "out" is looser here, and the fingers must fan wide.
-        val legs = Finger.entries.minOf { ramp(h.straight(it), 0.55f, 0.70f) }
-        val fanned = ramp((h.spreads[0] + h.spreads[1] + h.spreads[2]) / 3f, 10f, 16f)
+        val legs = Finger.entries.minOf { ramp(h.straight(it), 0.52f, 0.68f) }
+        val fanned = ramp((h.spreads[0] + h.spreads[1] + h.spreads[2]) / 3f, 9f, 15f)
         s[Shape.SPIDER.ordinal] = minOf(facing, down, legs, fanned, ramp(h.thumbTo(Finger.INDEX), 0.45f, 0.70f))
         return s
     }
